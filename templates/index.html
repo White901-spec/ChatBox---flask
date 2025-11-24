@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chat Box Simples</title>
+
+  <style>
+    :root {
+      /* Light mode */
+      --primary: #2f4156;
+      --accent:  #5e918a;
+      --cream:   #c8d9e6;
+      --white:   #ffffff;
+
+      --bg-gradient-1: var(--cream);
+      --bg-gradient-2: #ebeff5;
+
+      --bubble-user: var(--primary);
+      --bubble-bot: #ebeff5;
+      --bubble-text-bot: #222;
+      --bubble-text-user: #ffffff;
+
+      --input-bg: #ffffff;
+      --input-border: rgba(0,0,0,0.15);
+      --text-color: #000;
+
+      --header-bg-1: #629bb5;
+      --header-bg-2: #5e83ae;
+    }
+
+    /* DARK MODE */
+    .dark {
+      --primary: #14151b;
+      --accent:  #bd2e1d;
+      --cream:   #9a0500;
+      --white:   #111111;
+
+      --bg-gradient-1: #270202;
+      --bg-gradient-2: #961f24;
+
+      --bubble-user: var(--cream);
+      --bubble-bot: #2a3140;
+      --bubble-text-bot: #f0f1f5;
+      --bubble-text-user: #f0f1f5;
+
+      --input-bg: #2a3140;
+      --input-border: rgba(255,255,255,0.08);
+      --text-color: #f0f1f5;
+
+      --header-bg-1: #220300;
+      --header-bg-2: #de1923;
+    }
+
+    body{
+      background: linear-gradient(180deg, var(--bg-gradient-1), var(--bg-gradient-2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      height:100vh;
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color: var(--text-color);
+      transition: background 0.3s;
+    }
+
+    .chat-wrap{
+  width: 418px;
+  max-width: 95%;
+  background: var(--white);
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+  overflow: hidden;
+  display:flex;
+  flex-direction:column;
+  transition: background 0.3s;
+}
+
+  
+
+    .header{
+      background: linear-gradient(90deg, var(--header-bg-1), var(--header-bg-2));
+      color: white;
+      padding: 14px;
+      font-weight:600;
+      display:flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toggle-btn{
+      background: rgba(255,255,255,0.12);
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      color: white;
+      cursor:pointer;
+      font-size: 12px;
+      transition: 0.2s;
+    }
+
+    .toggle-btn:hover{
+      background: rgba(255,255,255,0.25);
+    }
+
+    .messages{
+      padding: 12px;
+      height: 285px;
+      overflow:auto;
+      background: linear-gradient(180deg, rgba(0,0,0,0.05), transparent);
+      color: var(--text-color);
+    }
+
+    .msg { margin-bottom: 10px; display:flex; }
+
+    .msg.user { justify-content:flex-end; }
+
+    .bubble {
+      max-width: 78%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .bubble.user {
+      background: var(--bubble-user);
+      color: var(--bubble-text-user);
+      border-bottom-right-radius: 4px;
+    }
+
+    .bubble.bot {
+      background: var(--bubble-bot);
+      color: var(--bubble-text-bot);
+      border-bottom-left-radius: 4px;
+      border: 1px solid rgba(0,0,0,0.07);
+    }
+
+    .input-area{
+      display:flex;
+      gap:8px;
+      padding: 12px;
+      align-items:center;
+      background: linear-gradient(180deg, rgba(0,0,0,0.05), transparent);
+    }
+
+    .input-area input{
+      flex:1;
+      padding:10px 12px;
+      border-radius:8px;
+      background: var(--input-bg);
+      border:1px solid var(--input-border);
+      color: var(--text-color);
+    }
+
+    .send-btn{
+      background: var(--accent);
+      color: white;
+      border:none;
+      padding:10px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:600;
+    }
+    
+    .hint{
+      font-size:12px;
+      color: var(--text-color);
+      padding:8px 12px;
+      opacity:0.8;
+    }
+  </style>
+</head>
+
+<body class="">
+  <div class="chat-wrap">
+    <div class="header">
+      ChatBox Simples
+      <button class="toggle-btn" id="toggleMode">Dark/Light</button>
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="hint">Exemplos: "que horas são?", "data", "3 + 4", "7 vezes 8", "10 dividido por 2"</div>
+
+    <div class="input-area">
+      <input id="input" placeholder="Escreva algo..." autocomplete="off" />
+      <button id="send" class="send-btn">Enviar</button>
+    </div>
+  </div>
+
+<script>
+const messagesEl = document.getElementById('messages');
+const inputEl = document.getElementById('input');
+const sendBtn = document.getElementById('send');
+const toggleBtn = document.getElementById('toggleMode');
+
+// ---------- DARK MODE ----------
+toggleBtn.onclick = () => {
+  document.body.classList.toggle("dark");
+};
+
+// ---------- FUNÇÃO DE MENSAGENS ----------
+function appendMessage(text, who){
+  const wrapper = document.createElement('div');
+  wrapper.className = 'msg ' + (who === 'user' ? 'user' : 'bot');
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble ' + (who === 'user' ? 'user' : 'bot');
+  bubble.innerText = text;
+  wrapper.appendChild(bubble);
+  messagesEl.appendChild(wrapper);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+async function sendMessage(){
+  const text = inputEl.value.trim();
+  if(!text) return;
+  appendMessage(text, 'user');
+  inputEl.value = '';
+
+  try {
+    const resp = await fetch('/process', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({message: text})
+    });
+    const data = await resp.json();
+    appendMessage(data.reply, 'bot');
+  } catch (err) {
+    appendMessage('Erro: não foi possível conectar ao servidor.', 'bot');
+  }
+}
+
+sendBtn.addEventListener('click', sendMessage);
+inputEl.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') sendMessage(); });
+
+// mensagem inicial
+appendMessage('Olá! Respondo perguntas de data, hora e contas simples.', 'bot');
+</script>
+
+</body>
+</html>
